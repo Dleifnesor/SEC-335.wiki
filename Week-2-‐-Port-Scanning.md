@@ -85,159 +85,63 @@ Create an enhanced bash script to scan multiple hosts and ports using /dev/tcp.
 ```
 
 ### Enhanced Port Scanner Script
-
-```bash
 #!/bin/bash
 
-# Enhanced TCP Port Scanner
-# Author: Dan (with team collaboration)
-# Credits: Based on bash TCP scanning techniques
+# Simple TCP Port Scanner
+# Author: Dan
 # Date: January 27, 2026
 # Description: Scans multiple hosts for open TCP ports using /dev/tcp
 
-# Color codes for output enhancement
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-NC='\033[0m' # No Color
-
-# Function to display usage
-usage() {
-    echo "Usage: $0 -h <hosts_file> -p <ports_file> [-o <output_file>] [-t <timeout>]"
-    echo "  -h: File containing list of target hosts (one per line)"
-    echo "  -p: File containing list of ports to scan (one per line)"
-    echo "  -o: Output file for results (default: scan_results.csv)"
-    echo "  -t: Timeout in seconds (default: 2)"
+# Usage check
+if [ $# -lt 2 ]; then
+    echo "Usage: $0 <hosts_file> <ports_file>"
     exit 1
-}
+fi
 
-# Function to check if file exists
-check_file() {
-    if [ ! -f "$1" ]; then
-        echo -e "${RED}[ERROR]${NC} File not found: $1"
-        exit 1
-    fi
-}
-
-# Function to validate port number
-validate_port() {
-    if ! [[ "$1" =~ ^[0-9]+$ ]] || [ "$1" -lt 1 ] || [ "$1" -gt 65535 ]; then
-        return 1
-    fi
-    return 0
-}
-
-# Default values
-OUTPUT_FILE="scan_results.csv"
+HOSTS_FILE=$1
+PORTS_FILE=$2
 TIMEOUT=2
 
-# Parse command line arguments
-while getopts "h:p:o:t:" opt; do
-    case $opt in
-        h) HOSTS_FILE="$OPTARG";;
-        p) PORTS_FILE="$OPTARG";;
-        o) OUTPUT_FILE="$OPTARG";;
-        t) TIMEOUT="$OPTARG";;
-        *) usage;;
-    esac
-done
-
-# Check required parameters
-if [ -z "$HOSTS_FILE" ] || [ -z "$PORTS_FILE" ]; then
-    echo -e "${RED}[ERROR]${NC} Missing required parameters"
-    usage
-fi
-
-# Verify input files exist
-check_file "$HOSTS_FILE"
-check_file "$PORTS_FILE"
-
-# Validate timeout
-if ! [[ "$TIMEOUT" =~ ^[0-9]+$ ]]; then
-    echo -e "${RED}[ERROR]${NC} Invalid timeout value: $TIMEOUT"
+# Check if files exist
+if [ ! -f "$HOSTS_FILE" ]; then
+    echo "Error: Hosts file not found: $HOSTS_FILE"
     exit 1
 fi
 
-# Initialize output file
-echo "Host,Port,Status,Timestamp" > "$OUTPUT_FILE"
+if [ ! -f "$PORTS_FILE" ]; then
+    echo "Error: Ports file not found: $PORTS_FILE"
+    exit 1
+fi
 
 # Banner
-echo "================================================"
-echo "  Enhanced TCP Port Scanner"
-echo "  Scanning hosts from: $HOSTS_FILE"
-echo "  Scanning ports from: $PORTS_FILE"
-echo "  Timeout: ${TIMEOUT}s"
-echo "  Output: $OUTPUT_FILE"
-echo "================================================"
+echo "========================================"
+echo "  TCP Port Scanner"
+echo "  Hosts: $HOSTS_FILE"
+echo "  Ports: $PORTS_FILE"
+echo "========================================"
 echo ""
 
-# Statistics
-total_hosts=$(wc -l < "$HOSTS_FILE")
-total_ports=$(wc -l < "$PORTS_FILE")
-total_scans=$((total_hosts * total_ports))
-current_scan=0
-open_ports=0
-
-echo -e "${YELLOW}[INFO]${NC} Total hosts: $total_hosts"
-echo -e "${YELLOW}[INFO]${NC} Total ports: $total_ports"
-echo -e "${YELLOW}[INFO]${NC} Total scans to perform: $total_scans"
-echo ""
-
-# Main scanning loop
-while IFS= read -r host; do
+# Scan loop
+while read -r host; do
     # Skip empty lines and comments
     [[ -z "$host" || "$host" =~ ^# ]] && continue
     
-    echo -e "${YELLOW}[SCANNING]${NC} Target: $host"
+    echo "[*] Scanning $host"
     
-    while IFS= read -r port; do
+    while read -r port; do
         # Skip empty lines and comments
         [[ -z "$port" || "$port" =~ ^# ]] && continue
         
-        # Validate port
-        if ! validate_port "$port"; then
-            echo -e "${RED}[ERROR]${NC} Invalid port: $port"
-            continue
-        fi
-        
-        current_scan=$((current_scan + 1))
-        progress=$((current_scan * 100 / total_scans))
-        
-        # Attempt connection with timeout
-        if timeout "$TIMEOUT" bash -c "echo > /dev/tcp/$host/$port" 2>/dev/null; then
-            timestamp=$(date '+%Y-%m-%d %H:%M:%S')
-            echo "$host,$port,OPEN,$timestamp" >> "$OUTPUT_FILE"
-            echo -e "  ${GREEN}[+]${NC} Port $port is ${GREEN}OPEN${NC} (Progress: $progress%)"
-            open_ports=$((open_ports + 1))
-        else
-            # Uncomment the line below to log closed/filtered ports
-            # echo "$host,$port,CLOSED,$timestamp" >> "$OUTPUT_FILE"
-            echo -ne "  [-] Port $port (Progress: $progress%)\r"
+        # Test port connection
+        if timeout $TIMEOUT bash -c "echo > /dev/tcp/$host/$port" 2>/dev/null; then
+            echo "  [+] Port $port is OPEN"
         fi
     done < "$PORTS_FILE"
     
-    echo "" # New line after host scan
+    echo ""
 done < "$HOSTS_FILE"
 
-# Summary
-echo ""
-echo "================================================"
-echo "  Scan Complete!"
-echo "================================================"
-echo -e "${GREEN}[SUMMARY]${NC}"
-echo "  Total scans performed: $current_scan"
-echo "  Open ports found: $open_ports"
-echo "  Results saved to: $OUTPUT_FILE"
-echo ""
-
-# Display results
-if [ $open_ports -gt 0 ]; then
-    echo -e "${GREEN}[RESULTS]${NC} Open ports:"
-    echo "Host,Port,Status,Timestamp"
-    grep "OPEN" "$OUTPUT_FILE" | tail -n +2
-fi
-
-exit 0
+echo "Scan complete!"
 ```
 
 ### Script Enhancements
