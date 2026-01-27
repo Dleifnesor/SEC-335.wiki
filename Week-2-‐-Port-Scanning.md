@@ -43,13 +43,7 @@ The capture should show:
    - FIN/ACK ← (Server closing)
    - ACK → (Client acknowledging)
 
-### Screenshot Placeholder
-```
-[INSERT SCREENSHOT HERE]
-- Show Wireshark capture with TCP flags visible
-- Highlight SYN, SYN/ACK, ACK for handshake
-- Highlight FIN, FIN/ACK for teardown
-```
+<img width="901" height="679" alt="image" src="https://github.com/user-attachments/assets/680bae2d-e87c-4a8e-8c6b-36cf410c45c5" />
 
 ### Analysis
 The TCP flags during the connection lifecycle:
