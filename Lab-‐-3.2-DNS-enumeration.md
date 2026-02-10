@@ -1,15 +1,3 @@
-# Assignment 3.2 - DNS Uses both UDP and TCP
-
-## Overview
-This assignment explores the dual-protocol nature of DNS, demonstrating when DNS uses UDP versus TCP for different types of queries and operations.
-
----
-
-## Initial Setup
-
-**Task:** Configure nmap to scan both TCP and UDP port 53 on target 10.0.5.22
-
-Run nmap against 10.0.5.22 in such a way that both tcp/53 and udp/53 are checked. Provide a screenshot of your command and output similar to the screenshot below.
 
 **Wireshark Configuration:**
 - Create a capture filter for port 53 on interface wg0
