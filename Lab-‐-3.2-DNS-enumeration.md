@@ -1,6 +1,29 @@
+# Assignment 3.2 - DNS Uses both UDP and TCP
+
+## Overview
+This assignment explores the dual-protocol nature of DNS, demonstrating when DNS uses UDP versus TCP for different types of queries and operations.
+
+---
+
+## Initial Setup
+
+**Task:** Configure nmap to scan both TCP and UDP port 53 on target 10.0.5.22
+
+Run nmap against 10.0.5.22 in such a way that both tcp/53 and udp/53 are checked. Provide a screenshot of your command and output similar to the screenshot below.
+
+**Command:**
+```bash
+sudo nmap -sU -sT -p 53 10.0.5.22
+```
+
+**Alternative (faster):**
+```bash
+sudo nmap -sS -sU -p 53 10.0.5.22
+```
 
 **Wireshark Configuration:**
 - Create a capture filter for port 53 on interface wg0
+- **Capture Filter:** `port 53`
 - **Note:** This is a capture filter, not a display filter
 
 ---
@@ -13,6 +36,11 @@
 1. Start Wireshark capture on wg0 with port 53 capture filter
 2. Run nslookup against 10.0.5.21 using DNS server 10.0.5.22
 3. Capture traffic showing UDP protocol usage
+
+**Command:**
+```bash
+nslookup 10.0.5.21 10.0.5.22
+```
 
 **Requirements:**
 - Screenshot showing the nslookup command
@@ -31,6 +59,19 @@
 3. Repeat the lookup against 10.0.5.21 using DNS server 10.0.5.22
 4. Capture new packets showing TCP protocol
 
+**Command:**
+```bash
+nslookup -vc 10.0.5.21 10.0.5.22
+```
+
+**Alternative (Interactive Mode):**
+```bash
+nslookup
+> server 10.0.5.22
+> set vc
+> 10.0.5.21
+```
+
 **Requirements:**
 - Screenshot showing the modified nslookup command
 - Screenshot showing new packets using TCP protocol
@@ -47,6 +88,16 @@
 2. Use the same port 53 capture filter
 3. Repeat the zone transfer from zonetransfer.me (from Activity 3.1)
 4. Capture and display the TCP stream of this transfer
+
+**Command:**
+```bash
+dig axfr @nsztm1.digi.ninja zonetransfer.me
+```
+
+**Alternative with host:**
+```bash
+host -l zonetransfer.me nsztm1.digi.ninja
+```
 
 **Requirements:**
 - Screenshot showing the TCP stream of the zone transfer
