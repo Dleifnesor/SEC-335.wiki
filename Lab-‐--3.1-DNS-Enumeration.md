@@ -1,9 +1,3 @@
-# Class Activity 3.1 — DNS Enumeration
-
-**Course:** SEC-335 Ethical Hacking & Penetration Testing  
-**Points:** 9 (1 point per deliverable)
-
----
 
 ## DNS Enumeration Using Bash
 
